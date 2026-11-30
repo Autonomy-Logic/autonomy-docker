@@ -160,12 +160,18 @@ A report is acted on with the [Bump procedure](#bump-procedure): raise `DEBIAN_S
 the root, or the upstream digest in the image that pins it, and bump every descendant. The issue is closed when the
 new bases are published and the pin pull requests of the products are open.
 
-Security response time, counted from the date of the drift report that first shows the finding:
+Security response time, counted from the date of the drift report that first shows the finding with a fixed
+version:
 
 | Finding | A published base bump and its pin pull requests within |
 | --- | --- |
 | Critical | 7 days |
 | High | 30 days |
+
+A Critical or High finding with no fixed version has no bump that removes it, so no response time runs for it: it
+stays in the severity counts of the job summary of every run and opens no issue. Its response time starts with the
+first report in which a fixed version exists, and that report opens the issue. A finding of this kind that is
+accepted as a risk is recorded in the risk assessment of the image that carries it.
 
 A moved upstream input alone forces no bump and opens no issue: a bump makes every device download the base layers
 again, so it waits for a finding above or for the next planned bump.
