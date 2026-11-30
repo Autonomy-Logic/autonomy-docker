@@ -64,7 +64,7 @@ case_04_failed_build_and_smoke_test_are_reported() {
 }
 
 case_05_pending_security_updates_need_action() {
-  printf '%s\n' 'Inst libc6 [2.41-1] (2.41-2 Debian:13.8/stable [amd64])' "Conf libc6 (2.41-2 Debian:13.8/stable [amd64])" \
+  printf '%s\n' 'Listing...' 'libc6/stable 2.41-2 amd64 [upgradable from: 2.41-1]' "git/stable,now 1:2.47.3-0+deb13u1 amd64 [installed]" \
     >"$T/out/pending"
   run_drift
   expect_rc 0
@@ -72,8 +72,8 @@ case_05_pending_security_updates_need_action() {
   expect_report_has "| \`$ROOT_REF\` | \`$PUBLISHED\` | 0 | 1 |"
 
   fixture
-  printf '%s\n' 'Inst libc6 [2.41-1] (2.41-2 Debian:13.8/stable [amd64])' \
-    'Inst passwd [1:4.17-2] (1:4.17-2+deb13u1 Debian-Security:13/stable-security [amd64])' >"$T/out/pending"
+  printf '%s\n' 'libc6/stable 2.41-2 amd64 [upgradable from: 2.41-1]' \
+    'passwd/stable-security 1:4.17-2+deb13u1 amd64 [upgradable from: 1:4.17-2]' >"$T/out/pending"
   run_drift
   expect_rc 0
   expect_action yes
@@ -139,7 +139,7 @@ case_08_tool_errors_end_the_run() {
 }
 
 case_09_upstream_text_is_cleaned() {
-  printf '%s\n' 'Inst pass|wd<b> [1`x`] (2 Debian-Security:13/stable-security [amd64])' >"$T/out/pending"
+  printf '%s\n' 'pass|wd<b>/stable-security 2 amd64 [upgradable from: 1`x`]' >"$T/out/pending"
   run_drift
   expect_rc 0
   expect_report_has "| pass?wd?b? | 1?x? | 2 |"
