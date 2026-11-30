@@ -9,13 +9,15 @@ fi
 
 output=""
 platform=""
+src=""
 prev=""
 for arg in "$@"; do
   [ "$prev" = "--output" ] && output="$arg"
   [ "$prev" = "--platform" ] && platform="$arg"
+  [ "$prev" = "--image-src" ] && src="$arg"
   prev="$arg"
 done
-printf '%s %s\n' "$platform" "$prev" >>"$FAKE_TRIVY_LOG"
+printf '%s %s %s\n' "$platform" "$src" "$prev" >>"$FAKE_TRIVY_LOG"
 if [ "${FAKE_TRIVY_EXIT:-0}" != 0 ]; then
   exit "$FAKE_TRIVY_EXIT"
 fi

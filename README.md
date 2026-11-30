@@ -145,9 +145,9 @@ the workflow (`export BUILDX_BUILDER=autonomy`) and `tests/smoke.sh` builds and 
 
 The report is the job summary of the run, and the run keeps it with the scan files as the artifact `drift-report`
 for 90 days. When something needs action, the job `issue` opens the issue "Drift check: action needed", or adds the
-report as a comment while that issue is open. Action is needed when an upstream input moved, a build or a smoke
-test on a moved input failed, a published base has a pending Debian security update, or a scan has a Critical or
-High finding with a fixed version.
+report as a comment while that issue is open. Action is needed when a build or a smoke test on a moved input
+failed, a published base has a pending Debian security update, or a scan has a Critical or High finding with a fixed
+version. An upstream input that moved and still builds and passes its smoke tests stays in the job summary.
 
 The drift check never changes a pin, never pushes an image and never opens a pull request. Its job `check` has only
 `contents: read` and saves no Actions cache; its job `issue` adds `issues: write` and runs only
@@ -167,8 +167,8 @@ Security response time, counted from the date of the drift report that first sho
 | Critical | 7 days |
 | High | 30 days |
 
-A moved upstream input alone forces no bump: a bump makes every device download the base layers again, so it waits
-for a finding above or for the next planned bump.
+A moved upstream input alone forces no bump and opens no issue: a bump makes every device download the base layers
+again, so it waits for a finding above or for the next planned bump.
 
 ## Pull request checks
 

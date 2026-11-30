@@ -14,16 +14,16 @@ case_01_no_drift_needs_no_action() {
   expect_log "$FAKE_DOCKER_LOG" "inspect debian:trixie-slim" "inspect node:22-bookworm-slim" \
     "run $ROOT_REF@$PUBLISHED" "run $NODE_REF@$PUBLISHED"
   expect_log "$SMOKE_LOG"
-  expect_log_has "$FAKE_TRIVY_LOG" "linux/arm64 $ROOT_REF@$PUBLISHED"
+  expect_log_has "$FAKE_TRIVY_LOG" "linux/arm64 remote $ROOT_REF@$PUBLISHED"
   [ "$(wc -l <"$FAKE_TRIVY_LOG" | tr -d ' ')" = 6 ] || fail "expected 6 scans"
 }
 
-case_02_moved_root_input_builds_every_image() {
+case_02_moved_root_input_builds_every_image_without_action() {
   upstream "$NEW" "$OLD"
   run_drift
   expect_rc 0
-  expect_action yes
-  expect_report_has "| \`$OLD\` | \`$NEW\` | yes |" "The upstream input \`debian:trixie-slim\` of \`root\` moved." \
+  expect_action no
+  expect_report_has "| \`$OLD\` | \`$NEW\` | yes |" "None." \
     "| \`root\` | linux/arm/v7 | passed |" "| \`node\` | linux/amd64 | passed |"
   expect_log_has "$FAKE_DOCKER_LOG" "bake -f docker-bake.hcl -f <out>/drift-bake.json root node $BAKE_TAIL"
   expect_log_has "$SMOKE_LOG" "root $REGISTRY/autonomy-base:dev linux/arm64"
@@ -37,7 +37,7 @@ case_03_moved_child_input_builds_only_the_child() {
   upstream "$OLD" "$NEW"
   run_drift
   expect_rc 0
-  expect_action yes
+  expect_action no
   expect_log_has "$FAKE_DOCKER_LOG" "bake -f docker-bake.hcl -f <out>/drift-bake.json node $BAKE_TAIL"
   expect_log "$SMOKE_LOG" "node $REGISTRY/autonomy-node-base:dev linux/amd64" \
     "node $REGISTRY/autonomy-node-base:dev linux/arm64" "node $REGISTRY/autonomy-node-base:dev linux/arm/v7"

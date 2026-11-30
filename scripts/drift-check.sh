@@ -88,7 +88,6 @@ check_upstream() {
       moved=no
       if [ "$current" != "$pinned" ]; then
         moved=yes
-        REASONS+=("The upstream input \`$ref\` of \`$dir\` moved.")
       fi
       PIN_DIR+=("$dir")
       PIN_REF+=("$ref")
@@ -202,8 +201,8 @@ scan_published() {
     urgent=""
     for platform in "${PLATFORMS[@]}"; do
       file="$out/scan/${IMG_PKG[$dir]}-${platform//\//-}.json"
-      trivy image --quiet --scanners vuln --format json --platform "$platform" --output "$file" \
-        "$ref@${PUBLISHED[$dir]}" || die "the scan of $ref ($platform) failed"
+      trivy image --quiet --image-src remote --scanners vuln --format json --platform "$platform" \
+        --output "$file" "$ref@${PUBLISHED[$dir]}" || die "the scan of $ref ($platform) failed"
       counts=""
       for severity in "${SEVERITIES[@]}"; do
         total="$(jq --arg s "$severity" '[.Results[]?.Vulnerabilities[]? | select(.Severity == $s)] | length' "$file")" ||
