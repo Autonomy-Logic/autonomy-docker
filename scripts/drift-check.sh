@@ -23,7 +23,7 @@ readonly SEVERITIES=(CRITICAL HIGH MEDIUM LOW)
 readonly MAX_FINDINGS=30
 readonly DIGEST_RE='^sha256:[0-9a-f]{64}$'
 readonly FROM_RE='^FROM[[:space:]]+([a-z0-9][a-z0-9._/-]*:[A-Za-z0-9_][A-Za-z0-9_.-]*)@(sha256:[0-9a-f]{64})([[:space:]]|$)'
-readonly INST_RE='^Inst ([^ ]+) \[([^]]+)\] \(([^ ]+) (.*)\)$'
+readonly UPGRADABLE_RE='^([^/ ]+)/([^ ]+) ([^ ]+) [^ ]+ \[upgradable from: ([^]]+)\]$'
 # shellcheck disable=SC2016
 readonly PENDING_SCRIPT='
   . /etc/os-release
@@ -42,8 +42,7 @@ Components: main
 Signed-By: /usr/share/keyrings/debian-archive-keyring.pgp
 EOF
   apt-get update -qq
-  apt-get -s upgrade >/tmp/drift-upgrade
-  grep "^Inst " /tmp/drift-upgrade || true
+  apt list --upgradable 2>/dev/null
 '
 
 registry="$1"
@@ -171,10 +170,10 @@ check_updates() {
     security=0
     other=0
     while IFS= read -r line; do
-      [[ $line =~ $INST_RE ]] || continue
-      if [[ ${BASH_REMATCH[4]} == *Debian-Security* ]]; then
+      [[ $line =~ $UPGRADABLE_RE ]] || continue
+      if [[ ${BASH_REMATCH[2]} == *-security* ]]; then
         security=$((security + 1))
-        list+="| \`$ref\` | $(clean "${BASH_REMATCH[1]}") | $(clean "${BASH_REMATCH[2]}") | $(clean "${BASH_REMATCH[3]}") |"$'\n'
+        list+="| \`$ref\` | $(clean "${BASH_REMATCH[1]}") | $(clean "${BASH_REMATCH[4]}") | $(clean "${BASH_REMATCH[3]}") |"$'\n'
       else
         other=$((other + 1))
       fi
