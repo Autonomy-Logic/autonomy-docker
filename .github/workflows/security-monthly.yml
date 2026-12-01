@@ -67,7 +67,7 @@ jobs:
       - name: Claude — triage new advisories and update the report data
         if: env.CLAUDE_CODE_OAUTH_TOKEN != ''
         continue-on-error: true
-        uses: anthropics/claude-code-action@469588f42e6b1e94cd14ad09dccfeaec772ce0fd
+        uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: >
